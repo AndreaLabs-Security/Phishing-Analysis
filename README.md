@@ -1,57 +1,49 @@
-# Phishing-Analysis
-This repository contains technical documentation related to email forensic analysis. The objective is to identify phishing attempts by analyzing hidden metadata in email headers.
+# 🛡️ Analisi Forense Email: Investigazione Phishing & Estorsione
 
-# 🛡️ Analisi Forense Email: Investigazione Phishing
+In questo repository documento l'analisi tecnica di un tentativo di phishing basato su tecniche di ingegneria sociale e manipolazione degli header.
 
-Benvenuti in questo modulo del mio portfolio di Cybersecurity. In questa sezione, documento le mie competenze nell'analisi tecnica degli **Email Header** per identificare tentativi di phishing, spoofing e altre minacce veicolate via posta elettronica.
+## 🔍 Caso Studio: Email di Finta Scadenza Account
+L'email analizzata utilizza il timore della perdita di dati personali per spingere l'utente a cliccare su un link malevolo.
 
-## 🎯 Obiettivi del Progetto
-* Comprendere la struttura tecnica di un'email (Metadati vs Corpo).
-* Analizzare i protocolli di autenticazione (**SPF, DKIM, DMARC**).
-* Identificare gli indicatori di compromissione (IoC) all'interno degli header.
-
----
-
-## 🔍 Anatomia di un'Analisi Tecninca
-
-Quando analizzo un'email sospetta, mi concentro sui seguenti campi critici:
-
-### 1. Protocolli di Autenticazione
-| Campo | Descrizione | Cosa verifico |
-| :--- | :--- | :--- |
-| **SPF** (Sender Policy Framework) | IP autorizzati | Verifico se l'IP del mittente è autorizzato dal DNS del dominio dichiarato. |
-| **DKIM** (DomainKeys Identified Mail) | Firma digitale | Controllo l'integrità del messaggio per assicurarmi che non sia stato alterato. |
-| **DMARC** | Policy di sicurezza | Verifico come il dominio gestisce i fallimenti di SPF/DKIM (Reject, Quarantine, None). |
-
-### 2. Tracciamento del Percorso (Hops)
-Analizzo i campi `Received` dal basso verso l'alto per ricostruire il viaggio dell'email:
-* **MTA (Mail Transfer Agent) di origine:** L'indirizzo IP del primo server che ha preso in carico l'email.
-* **Analisi IP:** Controllo la reputazione dell'IP su database come *VirusTotal* o *Cisco Talos*.
+### 📝 Descrizione del Messaggio
+* **Oggetto:** Avviso di blocco account e cancellazione contenuti.
+* **Minaccia:** Eliminazione di foto e video entro il **21-04-2026**.
+* **Escamotage:** Richiesta di "rinnovo abbonamento gratuito" tramite link esterno.
+* **Tecnica:** *Urgency* (creazione di un senso di urgenza estremo).
 
 ---
 
-## 🛠️ Strumenti Utilizzati
-Per queste analisi utilizzo i seguenti tool professionali:
-* **Google Admin Toolbox (Messageheader)**: Per visualizzare in modo leggibile la catena dei server.
-* **MXToolbox**: Per il lookup dei record DNS e test di blacklist.
-* **CyberChef**: Per decodificare eventuali stringhe Base64 o URL offuscati negli header.
+## 🛠️ Analisi Tecnica degli Header
+Per questa analisi ho utilizzato **MXToolbox** e **CyberChef**, concentrandomi sulle discrepanze nei metadati.
+
+### 1. Rilevamento di Anomalie nel Mittente
+Dall'analisi del sorgente dell'email è emerso un chiaro indicatore di frode:
+* **Campo `From`:** Cercava di apparire come un servizio legittimo.
+* **Anomalia Riscontrata:** L'indirizzo nel campo `Reply-To` (quello usato in caso di risposta) non corrispondeva affatto all'indirizzo visualizzato nel mittente.
+* **Significato Tecnico:** Questa tecnica di **Reply-To Mismatch** serve a dirottare la comunicazione verso l'attaccante, anche se l'email sembra provenire da una fonte diversa.
+
+### 2. Investigazione sui Protocolli di Autenticazione
+Utilizzando **MXToolbox**, ho verificato i record di sicurezza del dominio mittente:
+* **SPF (Sender Policy Framework):** Risultato `Fail` o `Softfail`. L'IP del server che ha inviato l'email non era autorizzato dal dominio ufficiale.
+* **DMARC:** Assente o non configurato correttamente, permettendo l'arrivo del messaggio nella cartella principale invece che nello spam.
+
+### 3. Decodifica dei Link (CyberChef)
+Ho estratto l'URL nascosto dietro il pulsante "Rinnova subito". Attraverso **CyberChef**, ho analizzato la stringa scoprendo che:
+* Il link non portava al sito ufficiale del servizio, ma a un dominio di terzo livello sospetto creato per il furto di credenziali (Credential Harvesting).
 
 ---
 
-## 📑 Esempio di Report di Analisi (Case Study)
-*Qui sotto puoi inserire un breve riassunto di un'analisi che hai fatto.*
-
-> **Scenario:** Email ricevuta da "Servizio Clienti PayPal".
-> **Riscontro:** Il campo `Return-Path` non corrispondeva a `@paypal.com` e il controllo SPF risultava in `Fail`.
-> **Verdetto:** Phishing confermato (Spoofing del mittente).
+## 🚀 Strumenti Utilizzati
+1. **MXToolbox**: Analisi dei record DNS, SPF e reputazione IP.
+2. **CyberChef**: Decodifica di URL offuscati e analisi delle stringhe Base64.
+3. **Analisi Manuale**: Ispezione del codice sorgente dell'email (Original Header).
 
 ---
 
-## 🚀 Come Consultare i Documenti
-Nella cartella principale di questo repository puoi trovare:
-* [ANALISI_DETTAGLIATA.md](./ANALISI_DETTAGLIATA.md): Un documento approfondito con screenshot e spiegazioni tecniche.
+## ✅ Verdetto Finale
+**PHISHING CONFERMATO.** Si tratta di un tentativo di estorsione/phishing che sfrutta la tecnica dello spoofing e del Reply-To mismatch. L'email non è stata inviata dai server ufficiali del provider citato.
 
 ---
 
 ### ⚖️ Disclaimer
-Questo materiale è creato esclusivamente a scopo didattico e di portfolio. Le tecniche descritte sono finalizzate alla difesa e alla prevenzione del cyber-crimine.
+Questo progetto ha scopo puramente didattico. Tutte le analisi sono effettuate in ambienti controllati per scopi di studio sulla cybersecurity.
